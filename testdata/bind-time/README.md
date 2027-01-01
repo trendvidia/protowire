@@ -60,6 +60,7 @@ against `<name>.proto`, then `empty.pxf` and `imports.pxf` against
 | `required-and-default.proto` | `required-and-default` | `pxf.required` and `pxf.default` MUST NOT both be set on one field (§ Required and Default). |
 | `key-on-singular-message.proto` | `key-not-repeated-message` | `pxf.key` is valid only on a repeated field of message type. This one is on a singular message field (§ Keyed Schema Placement). |
 | `key-on-map.proto` | `key-not-repeated-message` | The same rule: map fields "do not accept it", even with message values (§ Keyed Schema Placement). |
+| `key-on-repeated-scalar.proto` | `key-not-repeated-message` | The same rule: scalar fields do not accept it either, though this one is repeated (§ Keyed Schema Placement). |
 | `key-not-string-field.proto` | `key-not-string-field` | The named key field must be a singular field of type `string`. This one names an `int32` (§ Keyed Schema Placement). |
 | `key-unknown-field.proto` | `key-unknown-field` | The annotation value must name a field of the element message (§ Keyed Schema Placement). |
 | `reserved-field-name.proto` | `reserved-field-name` | No message field may be named `null`, `true` or `false` (§ Schema Constraints). |

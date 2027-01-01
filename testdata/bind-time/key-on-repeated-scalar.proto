@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// (pxf.key) on a repeated string field. The field is repeated, so a check
+// that looks only at the label accepts it, but its elements are not messages
+// and have no field for the key to name; the draft says scalar fields do not
+// take the annotation (draft -01 § Schema Placement of keyed fields).
+//
+// Bound directly by the bind-time corpus, and through
+// imports-key-on-repeated-scalar.proto, which imports this file and never
+// refers to it (draft -01 § Scope of Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "pxf/annotations.proto";
+
+message KeyOnRepeatedScalar {
+  repeated string names = 1 [(pxf.key) = "name"];
+}
