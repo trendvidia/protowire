@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// (pxf.default) = "abc" on an int32 field. The placement is admitted, and the
+// literal not parsing as an int32 is a decode-time error raised where the
+// default is applied, never a bind-time rejection (draft -01 § Default
+// Placement: "The constraint is on placement, not on the literal"). Its row
+// writes the field, so no default is applied and the document MUST decode;
+// a port that parses default literals at bind time fails it. An empty
+// document has no row: whether its decode applies the default depends on the
+// entry point (draft -01 § PXF Annotations), so its verdict is not a
+// property of the bind.
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "pxf/annotations.proto";
+
+message DefaultLiteralUnparseable {
+  int32 n = 1 [(pxf.default) = "abc"];
+}

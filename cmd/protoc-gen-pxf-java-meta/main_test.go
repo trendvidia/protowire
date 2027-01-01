@@ -5,6 +5,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"strings"
 	"testing"
@@ -654,4 +655,100 @@ func TestRuntimeCompanionsForGoogleTypes(t *testing.T) {
 	if strings.Contains(meta, "com.google.protobuf.AnyPxfMeta") {
 		t.Errorf("a reference into com.google.protobuf is left:\n%s", meta)
 	}
+}
+
+// TestBindTimeCorpus generates for every schema of testdata/bind-time/ (#231).
+// The lite runtime has no descriptor, so this plugin is where the lite tier
+// binds a schema, and it must refuse what a decoder refuses: each rejected
+// schema, whether its offending element is in the generated file or only in a
+// file it imports. The admitted ones must generate.
+func TestBindTimeCorpus(t *testing.T) {
+	const dir = "../../testdata/bind-time/"
+	raw, err := os.ReadFile(dir + "MANIFEST.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	expect := map[string]string{}
+	for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		var row struct{ Proto, Expect string }
+		if err := json.Unmarshal([]byte(line), &row); err != nil {
+			t.Fatal(err)
+		}
+		if prev, ok := expect[row.Proto]; ok && prev != row.Expect {
+			t.Fatalf("%s: rows disagree, %s and %s", row.Proto, prev, row.Expect)
+		}
+		expect[row.Proto] = row.Expect
+	}
+	for name, want := range expect {
+		t.Run(name, func(t *testing.T) {
+			raw, err := os.ReadFile(dir + strings.TrimSuffix(name, ".proto") + ".binpb")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var set descriptorpb.FileDescriptorSet
+			if err := proto.Unmarshal(raw, &set); err != nil {
+				t.Fatal(err)
+			}
+			for _, f := range set.File {
+				if f.GetName() == name {
+					// The corpus is for every port, so it sets no java_package.
+					if f.Options == nil {
+						f.Options = &descriptorpb.FileOptions{}
+					}
+					f.Options.JavaPackage = proto.String("org.protowire.bindtime")
+				}
+			}
+			resp := generateFor(t, name, set.File)
+			msg := resp.GetError()
+			switch {
+			case want == "accept" && msg != "":
+				t.Errorf("refused a schema that binds: %s", msg)
+			case want == "reject" && msg == "":
+				t.Errorf("generated %d files for a schema that must not bind", len(resp.File))
+			}
+			if want == "reject" {
+				// Every problem names the file that declares the offending
+				// element, a closure row's imported file and not the importer.
+				// "imports-x.proto: " contains "x.proto: ", so only a line's
+				// start tells the two apart.
+				declaring := strings.TrimPrefix(name, "imports-") + ": "
+				for _, p := range bindTimeProblems(msg) {
+					if !strings.HasPrefix(p, declaring) {
+						t.Errorf("problem not attributed to %s: %s", strings.TrimSuffix(declaring, ": "), p)
+					}
+				}
+			}
+		})
+	}
+}
+
+// bindTimeProblems splits the plugin's error into its problems, one per line,
+// without the heading pxfschema.AsError puts above the reserved-name ones.
+func bindTimeProblems(msg string) []string {
+	var out []string
+	for _, line := range strings.Split(msg, "\n") {
+		line = strings.TrimSpace(line)
+		if line != "" && line != "PXF schema reserved-name violations:" {
+			out = append(out, line)
+		}
+	}
+	return out
+}
+
+// generateFor runs the plugin on a request for one file of files.
+func generateFor(t *testing.T, name string, files []*descriptorpb.FileDescriptorProto) *pluginpb.CodeGeneratorResponse {
+	t.Helper()
+	raw, err := proto.Marshal(&pluginpb.CodeGeneratorRequest{ProtoFile: files, FileToGenerate: []string{name}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err := run(bytes.NewReader(raw), &out); err != nil {
+		t.Fatal(err)
+	}
+	resp := &pluginpb.CodeGeneratorResponse{}
+	if err := proto.Unmarshal(out.Bytes(), resp); err != nil {
+		t.Fatal(err)
+	}
+	return resp
 }

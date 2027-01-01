@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// Imports required-and-default.proto and refers to nothing in it. A binding tool checks
+// every file of the import closure, so binding ImportsOfRequiredAndDefault is
+// rejected for what required-and-default.proto declares (draft -01 § Scope of
+// Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "required-and-default.proto";
+
+message ImportsOfRequiredAndDefault {
+  string name = 1;
+}

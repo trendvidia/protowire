@@ -4,18 +4,23 @@
 #
 # Cross-port HARDENING.md conformance check.
 #
-# Drives the adversarial corpus under testdata/adversarial/ across every
-# port's `check-decode` binary and asserts each port produces the expected
-# verdict (accept / reject) within a wall-clock budget. The contract
-# every `check-decode` binary must satisfy is documented in docs/HARDENING.md
-# and summarized below.
+# Drives the adversarial corpus under testdata/adversarial/, and the
+# bind-time corpus under testdata/bind-time/ (#231), across every port's
+# `check-decode` binary and asserts each port produces the expected verdict
+# (accept / reject) within a wall-clock budget. The contract every
+# `check-decode` binary must satisfy is documented in docs/HARDENING.md and
+# summarized below.
 #
 # === Per-port `check-decode` contract ===
 #
 #   check-decode --format <pxf|pb|pb-render|sbe|envelope> \
 #                --schema <fully.qualified.MessageType> \
-#                --proto  <path-to-adversarial.proto> \
+#                --proto  <path-to.proto> \
 #                --input  <path>
+#
+#   --proto is adversarial.proto for an adversarial row, and the row's own
+#   schema for a bind-time row. A port that cannot compile a .proto at run
+#   time reads the FileDescriptorSet beside it: foo.proto's is foo.binpb.
 #
 #   pb-render tests a producer: read the bytes with the stock protobuf
 #   runtime, bypassing the port's hardened decoder, then write PXF.
@@ -30,11 +35,13 @@
 #   to trip `timeout`. A port that crashes or hangs is failing the
 #   HARDENING.md contract.
 #
-#   The schema names referenced by the corpus manifest (see below) are the
-#   message types defined in testdata/adversarial/adversarial.proto. Ports
-#   that can compile a .proto at startup (Go via protocompile, etc.) read
-#   --proto at runtime; ports that need pre-generated bindings ignore --proto
-#   and hard-code message-name → type dispatch from --schema.
+#   The schema names an adversarial row references are the message types
+#   defined in testdata/adversarial/adversarial.proto. Ports that can compile
+#   a .proto at startup (Go via protocompile, etc.) read --proto at runtime;
+#   ports that need pre-generated bindings may ignore --proto for those rows
+#   and hard-code message-name → type dispatch from --schema. A bind-time row
+#   is about the schema itself, so no port can answer it from bindings built
+#   in advance: it binds --proto (or the .binpb beside it) as handed.
 #
 # === Corpus layout ===
 #
@@ -49,6 +56,15 @@
 #     }
 #
 #   testdata/adversarial/<format>/<name>.<ext>   the input file
+#
+#   testdata/bind-time/MANIFEST.jsonl      the same shape, with "proto": the
+#     schema under testdata/bind-time/ the row binds, which is what the row
+#     is about. Each rejected schema is run with an empty document and with
+#     one that writes its fields, and both must reject (draft -01 § Default
+#     Placement: "independently of what any document contains").
+#
+#   Either manifest's row MAY carry "proto", a path relative to its own
+#   directory; without one, a row binds testdata/adversarial/adversarial.proto.
 #
 # === Resource limits ===
 #
@@ -72,6 +88,8 @@
 #   run`), so a lost harness can't pass for a clean run (#421).
 #   REQUIRE_PORTS (comma-separated) names ports that must run: if one of
 #   them has no harness or is in SKIP_PORTS, the script exits 2.
+#   CORPORA (comma-separated, default adversarial,bind-time) names the
+#   corpora under testdata/ to walk, so one can be run alone.
 
 set -euo pipefail
 
@@ -86,9 +104,8 @@ fi
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 SIBLING_DIR="$(dirname "$REPO_DIR")"
-CORPUS_DIR="$REPO_DIR/testdata/adversarial"
-MANIFEST="$CORPUS_DIR/MANIFEST.jsonl"
-CORPUS_PROTO="$CORPUS_DIR/adversarial.proto"
+CORPUS_PROTO="$REPO_DIR/testdata/adversarial/adversarial.proto"
+CORPORA="${CORPORA:-adversarial,bind-time}"
 
 # Each port defaults to the sibling checkout and can be pointed elsewhere
 # (a worktree on a PR branch, say), as cross_envelope_check.sh allows.
@@ -120,11 +137,13 @@ else
   TIMEOUT_CMD=()
 fi
 
-if [[ ! -f "$MANIFEST" ]]; then
-  echo "missing corpus manifest: $MANIFEST" >&2
-  echo "see docs/HARDENING.md § Conformance corpus" >&2
-  exit 2
-fi
+for corpus in ${CORPORA//,/ }; do
+  if [[ ! -f "$REPO_DIR/testdata/$corpus/MANIFEST.jsonl" ]]; then
+    echo "missing corpus manifest: $REPO_DIR/testdata/$corpus/MANIFEST.jsonl" >&2
+    echo "see docs/HARDENING.md § Conformance corpus" >&2
+    exit 2
+  fi
+done
 
 skip() {
   case ",$SKIP_PORTS," in
@@ -244,8 +263,8 @@ build_port() {
 # Run one (port, corpus) pair under the wall-clock budget.
 # Echoes one of: PASS / FAIL_VERDICT / FAIL_CRASH / FAIL_TIMEOUT
 run_one() {
-  local port="$1" bin="$2" format="$3" schema="$4" input="$5" expect="$6" limits="${7:-}"
-  local args=(--format "$format" --schema "$schema" --proto "$CORPUS_PROTO" --input "$input")
+  local port="$1" bin="$2" format="$3" schema="$4" proto="$5" input="$6" expect="$7" limits="${8:-}"
+  local args=(--format "$format" --schema "$schema" --proto "$proto" --input "$input")
   # A manifest entry's "limits" lower HARDENING limits for this run, so a
   # small fixture proves a 64 MiB cap (issue #299). Passed as --limit
   # NAME=VALUE, one per limit; a port without the flag fails the row, which
@@ -305,11 +324,13 @@ if [[ "$PORT_COUNT" -eq 0 ]]; then
   exit 2
 fi
 
-# Walk the manifest, run every (port, corpus) pair.
+# Walk the manifests, run every (port, corpus) pair.
 declare -A FAILS=()
 fail_count=0
 total_pairs=0
 
+for corpus in ${CORPORA//,/ }; do
+CORPUS_DIR="$REPO_DIR/testdata/$corpus"
 while IFS= read -r line; do
   [[ -z "$line" || "$line" == \#* ]] && continue
   fields=$(printf '%s' "$line" | python3 -c '
@@ -321,6 +342,7 @@ print(d["schema"])
 print(d["expect"])
 print(",".join(d.get("skip", [])))
 print(",".join(f"{k}={v}" for k, v in d.get("limits", {}).items()))
+print(d.get("proto", ""))
 ')
   file=$(  printf '%s\n' "$fields" | sed -n 1p)
   format=$(printf '%s\n' "$fields" | sed -n 2p)
@@ -328,31 +350,42 @@ print(",".join(f"{k}={v}" for k, v in d.get("limits", {}).items()))
   expect=$(printf '%s\n' "$fields" | sed -n 4p)
   per_skip=$(printf '%s\n' "$fields" | sed -n 5p)
   limits=$(  printf '%s\n' "$fields" | sed -n 6p)
+  row_proto=$(printf '%s\n' "$fields" | sed -n 7p)
 
   input="$CORPUS_DIR/$file"
   if [[ ! -f "$input" ]]; then
     echo "missing corpus file referenced by manifest: $input" >&2
     exit 2
   fi
+  proto="$CORPUS_PROTO"
+  if [[ -n "$row_proto" ]]; then
+    proto="$CORPUS_DIR/$row_proto"
+    if [[ ! -f "$proto" ]]; then
+      echo "missing schema referenced by manifest: $proto" >&2
+      exit 2
+    fi
+  fi
 
   for port in "${!PORT_BINS[@]}"; do
     case ",$per_skip," in *",$port,"*) continue ;; esac
     total_pairs=$((total_pairs + 1))
-    verdict=$(run_one "$port" "${PORT_BINS[$port]}" "$format" "$schema" "$input" "$expect" "$limits")
+    verdict=$(run_one "$port" "${PORT_BINS[$port]}" "$format" "$schema" "$proto" "$input" "$expect" "$limits")
     if [[ "$verdict" != "PASS" ]]; then
-      # One file can be several rows: a pb and a pb-render row, or the same
-      # format under two limits with opposite verdicts.
-      FAILS["$port|$format $file, expect $expect"]="$verdict"
+      # One file can be several rows: a pb and a pb-render row, the same
+      # format under two limits with opposite verdicts, or one bind-time
+      # document under many schemas.
+      FAILS["$port|$format $corpus/$file${row_proto:+ < $row_proto}, expect $expect"]="$verdict"
       fail_count=$((fail_count + 1))
     fi
   done
-done < "$MANIFEST"
+done < "$CORPUS_DIR/MANIFEST.jsonl"
+done
 
 echo
 echo "Ran $total_pairs (port, corpus) pairs across $PORT_COUNT ports."
 
 if [[ "$fail_count" -eq 0 ]]; then
-  echo "✓ All ports conform to docs/HARDENING.md on the adversarial corpus."
+  echo "✓ All ports conform to docs/HARDENING.md on the ${CORPORA//,/ and } corpus."
   exit 0
 fi
 

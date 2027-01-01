@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// Two members of one oneof carry (pxf.default), so an empty document would
+// need an ordering rule to pick one (draft -01 § Oneof Members).
+//
+// Bound directly by the bind-time corpus, and through imports-two-defaults-in-oneof.proto,
+// which imports this file and never refers to it (draft -01 § Scope of
+// Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "pxf/annotations.proto";
+
+message TwoDefaultsInOneof {
+  oneof choice {
+    string a = 1 [(pxf.default) = "x"];
+    string b = 2 [(pxf.default) = "y"];
+  }
+}

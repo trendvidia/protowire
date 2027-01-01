@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// Imports key-on-repeated-scalar.proto and refers to nothing in it. A binding
+// tool checks every file of the import closure, so binding
+// ImportsOfKeyOnRepeatedScalar is rejected for what key-on-repeated-scalar.proto
+// declares (draft -01 § Scope of Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "key-on-repeated-scalar.proto";
+
+message ImportsOfKeyOnRepeatedScalar {
+  string name = 1;
+}

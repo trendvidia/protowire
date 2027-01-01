@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// Imports reserved-enum-value.proto and refers to nothing in it. A binding tool checks
+// every file of the import closure, so binding ImportsOfReservedEnumValue is
+// rejected for what reserved-enum-value.proto declares (draft -01 § Scope of
+// Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "reserved-enum-value.proto";
+
+message ImportsOfReservedEnumValue {
+  string name = 1;
+}

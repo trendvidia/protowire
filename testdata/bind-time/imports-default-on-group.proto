@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// Imports default-on-group.proto and refers to nothing in it. A binding tool checks
+// every file of the import closure, so binding ImportsOfDefaultOnGroup is
+// rejected for what default-on-group.proto declares (draft -01 § Scope of
+// Bind-Time Checks).
+syntax = "proto2";
+
+package bindtime.v1;
+
+import "default-on-group.proto";
+
+message ImportsOfDefaultOnGroup {
+  optional string name = 1;
+}

@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// Imports key-on-singular-message.proto and refers to nothing in it. A binding tool checks
+// every file of the import closure, so binding ImportsOfKeyOnSingularMessage is
+// rejected for what key-on-singular-message.proto declares (draft -01 § Scope of
+// Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "key-on-singular-message.proto";
+
+message ImportsOfKeyOnSingularMessage {
+  string name = 1;
+}

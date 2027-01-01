@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// (pxf.required) on a oneof member, which would make every other arm
+// undecodable (draft -01 § Oneof Members). The populated document chooses
+// the required arm, so a per-field presence check finds nothing wrong.
+//
+// Bound directly by the bind-time corpus, and through imports-required-on-oneof-member.proto,
+// which imports this file and never refers to it (draft -01 § Scope of
+// Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "pxf/annotations.proto";
+
+message RequiredOnOneofMember {
+  oneof choice {
+    string a = 1 [(pxf.required) = true];
+    string b = 2;
+  }
+}

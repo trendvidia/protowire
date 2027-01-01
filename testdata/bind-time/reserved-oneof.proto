@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// A oneof named true (draft -01 § Schema Constraints).
+//
+// Bound directly by the bind-time corpus, and through imports-reserved-oneof.proto,
+// which imports this file and never refers to it (draft -01 § Scope of
+// Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+message ReservedOneof {
+  oneof true {
+    string a = 1;
+  }
+}

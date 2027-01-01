@@ -12,7 +12,7 @@ MANIFEST.jsonl          one JSON line per corpus file: format, schema, expected 
 generate.py             reproducibility helper — regenerates the larger fixtures from spec
 pxf/                    PXF text inputs
 pb/                     PB binary inputs
-sbe/                    SBE binary inputs (corpus seeding scheduled for ROADMAP M8)
+sbe/                    SBE binary inputs
 envelope/               Envelope binary inputs (corpus seeding scheduled for ROADMAP M8)
 README.md               this file
 ```
@@ -34,7 +34,8 @@ Each line of `MANIFEST.jsonl` is one JSON object:
 
 - `file` — path under `testdata/adversarial/`.
 - `format` — one of `pxf`, `pb`, `sbe`, `envelope`, which selects the decoder, or `pb-render`, which tests a producer: `check-decode` reads the bytes with the stock protobuf runtime, bypassing the port's hardened decoder, then writes PXF. Without the bypass the decoder would refuse the row and the encoder would never run.
-- `schema` — fully-qualified message type from `adversarial.proto`.
+- `schema` — fully-qualified message type from `adversarial.proto`, or from `proto` when the row names one.
+- `proto` (optional) — a `.proto` under this corpus's directory to bind instead of `adversarial.proto`, passed to `check-decode` as `--proto`. A port that cannot compile a `.proto` at run time reads the `<stem>.binpb` beside it, so each one ships with its FileDescriptorSet. The [bind-time corpus](../bind-time/) uses it: each of its rows names the schema the row is about (#231).
 - `expect` — `accept` or `reject`. The verdict every non-skipped port must produce.
 - `reason` — human-readable; cited in test output on failure.
 - `skip` (optional) — list of port names that legitimately can't reach this code path (e.g. a port whose decoder is a thin wrapper around another port's). Skips are tracked here, not in port repos, so the exemption is visible across the project.

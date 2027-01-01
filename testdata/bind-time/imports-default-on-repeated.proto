@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// Imports default-on-repeated.proto and refers to nothing in it. A binding tool checks
+// every file of the import closure, so binding ImportsOfDefaultOnRepeated is
+// rejected for what default-on-repeated.proto declares (draft -01 § Scope of
+// Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "default-on-repeated.proto";
+
+message ImportsOfDefaultOnRepeated {
+  string name = 1;
+}

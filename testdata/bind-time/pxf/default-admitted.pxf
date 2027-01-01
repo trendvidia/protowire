@@ -1,0 +1,6 @@
+f_int32 = 9
+f_string = "set"
+role_by_name = DEFAULT_ADMITTED_ROLE_EDITOR
+dur = 1s
+big_int = 7
+pick_b = "b"

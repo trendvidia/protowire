@@ -178,10 +178,14 @@ SBE_TEMPLATE_BLOCK = 4   # one uint32 root_value
 SBE_GROUP_BLOCK = 4      # one uint32 entry_value
 
 
-def sbe_header(block_length: int) -> bytes:
+def sbe_header(
+    block_length: int,
+    template_id: int = SBE_TEMPLATE_ID,
+    schema_id: int = SBE_SCHEMA_ID,
+) -> bytes:
     """8-byte SBE message header (little-endian uint16s)."""
     return struct.pack(
-        "<HHHH", block_length, SBE_TEMPLATE_ID, SBE_SCHEMA_ID, SBE_VERSION
+        "<HHHH", block_length, template_id, schema_id, SBE_VERSION
     )
 
 
@@ -449,6 +453,39 @@ def main() -> None:
         + struct.pack("<I", 7)
         + sbe_group_header(block_length=SBE_GROUP_BLOCK, count=16)
         + b"".join(struct.pack("<I", i) for i in range(16)),
+    )
+
+    # --- SBE: a header naming another message (HARDENING.md § SBE step 6) ---
+    # sbe.template_id is unique only within a schema, so a decoder given the
+    # message to decode checks the header's schemaId as well as its
+    # templateId (#571, protowire-go#257). The three files are one
+    # well-formed SbeWithGroup message and differ only in the header: the
+    # matching one is the accept row, so a port that rejects all three fails.
+    # The templateId row names 9002, SbeText, a template this schema does
+    # hold, so a decoder that looks the header up instead of comparing it
+    # finds a message and still has to refuse it (#572). The root block is
+    # padded to SbeText's 16 bytes, a wider block being valid (step 2), so
+    # such a decoder finds every field SbeText reads and nothing but the id
+    # check can refuse the row: at SbeWithGroup's 4 bytes it was refused as
+    # a block shorter than its template, whatever the decoder did with the
+    # id.
+    wide_block = max(SBE_TEMPLATE_BLOCK, 2 * SBE_TEXT_LENGTH)
+    sbe_body = (
+        struct.pack("<I", 7).ljust(wide_block, b"\x00")
+        + sbe_group_header(block_length=SBE_GROUP_BLOCK, count=2)
+        + struct.pack("<II", 1, 2)
+    )
+    write_bytes(
+        HERE / "sbe" / "header-ids-match.sbe",
+        sbe_header(wide_block) + sbe_body,
+    )
+    write_bytes(
+        HERE / "sbe" / "header-schema-id-mismatch.sbe",
+        sbe_header(wide_block, schema_id=SBE_SCHEMA_ID + 1) + sbe_body,
+    )
+    write_bytes(
+        HERE / "sbe" / "header-template-id-mismatch.sbe",
+        sbe_header(wide_block, template_id=SBE_TEXT_TEMPLATE_ID) + sbe_body,
     )
 
     # --- FileDescriptorSet for ports that can't compile .proto at runtime ---

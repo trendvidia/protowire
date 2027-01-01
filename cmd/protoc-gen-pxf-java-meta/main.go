@@ -308,12 +308,17 @@ func checkFile(
 // would be silent non-enforcement. A delimited field keeps TYPE_MESSAGE in its
 // source descriptor while its bytes are a group, which the lite tier does not
 // read.
+//
+// The lite runtime has no descriptor to check, so this is where the lite tier
+// binds a schema, and every bind-time check of draft -01 runs here, over the
+// file and everything it imports (§ Scope of Bind-Time Checks): a misplaced
+// annotation in an imported file is refused though this run generates nothing
+// for that file. Until #231 this reported (pxf.default) placement in the
+// generated file alone, and testdata/bind-time/ found the rest passing.
 func checkResolved(fd protoreflect.FileDescriptor, messages []*flatMsg, files *protoregistry.Files) error {
 	var problems []string
 	for _, v := range pxf.ValidateFile(fd) {
-		if v.Kind == pxf.ViolationDefaultOption && v.File == fd.Path() {
-			problems = append(problems, v.String())
-		}
+		problems = append(problems, v.String())
 	}
 	for _, msg := range messages {
 		md := messageOf(fd, msg, files)
