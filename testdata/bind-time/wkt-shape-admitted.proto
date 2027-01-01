@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// Positive control for the wkt-shape rows: wkt-shape.proto with
+// google.protobuf.Duration given its own shape, int64 seconds and int32
+// nanos. "A schema may declare a message with one of these names itself"
+// (draft -01 § Well-Known Type Shapes), so this binds. Those rows are the
+// only schemas in package google.protobuf, so a port that cannot load a
+// redeclared well-known type beside its own would refuse them without
+// running the shape check; it fails here.
+syntax = "proto3";
+
+package google.protobuf;
+
+message Duration {
+  int64 seconds = 1;
+  int32 nanos = 2;
+}
+
+message BindtimeWktShapeAdmitted {
+  Duration timeout = 1;
+}

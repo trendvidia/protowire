@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// Positive control for the default-on-group rows: default-on-group.proto
+// with (pxf.default) moved from the group onto the group's string field,
+// which § Default Placement admits. Those rows are the only proto2 schemas
+// and the only groups in the corpus, so a port that cannot load either
+// would refuse them without running a bind-time check; it fails here.
+syntax = "proto2";
+
+package bindtime.v1;
+
+import "pxf/annotations.proto";
+
+message GroupAdmitted {
+  optional group Sub = 1 {
+    optional string s = 2 [(pxf.default) = "x"];
+  }
+}

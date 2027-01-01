@@ -699,16 +699,40 @@ func TestBindTimeCorpus(t *testing.T) {
 				}
 			}
 			resp := generateFor(t, name, set.File)
-			switch msg := resp.GetError(); {
+			msg := resp.GetError()
+			switch {
 			case want == "accept" && msg != "":
 				t.Errorf("refused a schema that binds: %s", msg)
 			case want == "reject" && msg == "":
 				t.Errorf("generated %d files for a schema that must not bind", len(resp.File))
-			case want == "reject" && !strings.Contains(msg, strings.TrimPrefix(name, "imports-")+": "):
-				t.Errorf("error does not name the file declaring the offending element: %s", msg)
+			}
+			if want == "reject" {
+				// Every problem names the file that declares the offending
+				// element, a closure row's imported file and not the importer.
+				// "imports-x.proto: " contains "x.proto: ", so only a line's
+				// start tells the two apart.
+				declaring := strings.TrimPrefix(name, "imports-") + ": "
+				for _, p := range bindTimeProblems(msg) {
+					if !strings.HasPrefix(p, declaring) {
+						t.Errorf("problem not attributed to %s: %s", strings.TrimSuffix(declaring, ": "), p)
+					}
+				}
 			}
 		})
 	}
+}
+
+// bindTimeProblems splits the plugin's error into its problems, one per line,
+// without the heading pxfschema.AsError puts above the reserved-name ones.
+func bindTimeProblems(msg string) []string {
+	var out []string
+	for _, line := range strings.Split(msg, "\n") {
+		line = strings.TrimSpace(line)
+		if line != "" && line != "PXF schema reserved-name violations:" {
+			out = append(out, line)
+		}
+	}
+	return out
 }
 
 // generateFor runs the plugin on a request for one file of files.

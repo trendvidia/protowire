@@ -45,6 +45,7 @@ var descriptorFixtures = map[string][]protowire.Number{
 	"bind-time/default-on-map.binpb":                   {1315},
 	"bind-time/default-on-message.binpb":               {1315},
 	"bind-time/default-on-repeated.binpb":              {1315},
+	"bind-time/group-admitted.binpb":                   {1315},
 	"bind-time/imports-default-on-group.binpb":         {1315},
 	"bind-time/imports-default-on-map.binpb":           {1315},
 	"bind-time/imports-default-on-message.binpb":       {1315},
@@ -74,6 +75,7 @@ var descriptorFixtures = map[string][]protowire.Number{
 	"bind-time/reserved-name-case.binpb":               nil,
 	"bind-time/reserved-oneof.binpb":                   nil,
 	"bind-time/two-defaults-in-oneof.binpb":            {1315},
+	"bind-time/wkt-shape-admitted.binpb":               nil,
 	"bind-time/wkt-shape.binpb":                        nil,
 }
 
