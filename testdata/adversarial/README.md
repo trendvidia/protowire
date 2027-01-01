@@ -12,7 +12,7 @@ MANIFEST.jsonl          one JSON line per corpus file: format, schema, expected 
 generate.py             reproducibility helper — regenerates the larger fixtures from spec
 pxf/                    PXF text inputs
 pb/                     PB binary inputs
-sbe/                    SBE binary inputs (corpus seeding scheduled for ROADMAP M8)
+sbe/                    SBE binary inputs
 envelope/               Envelope binary inputs (corpus seeding scheduled for ROADMAP M8)
 README.md               this file
 ```
