@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// (pxf.default) on a repeated field: one literal cannot denote a list
+// (draft -01 § Default Placement).
+//
+// Bound directly by the bind-time corpus, and through imports-default-on-repeated.proto,
+// which imports this file and never refers to it (draft -01 § Scope of
+// Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "pxf/annotations.proto";
+
+message DefaultOnRepeated {
+  repeated string tags = 1 [(pxf.default) = "x"];
+}

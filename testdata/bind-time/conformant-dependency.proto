@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// A conformant file with every bind-time annotation in an admitted place,
+// imported by conformant-closure.proto. ConformantUnreferenced is declared
+// and never referred to: the closure is checked whether or not a field
+// refers to a type, so a port that walks the closure must bind it too.
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "pxf/annotations.proto";
+
+message ConformantItem {
+  string name = 1;
+  int32 qty = 2;
+}
+
+message ConformantDependency {
+  repeated ConformantItem items = 1 [(pxf.key) = "name"];
+  int32 count = 2 [(pxf.default) = "3"];
+  oneof choice {
+    string a = 3 [(pxf.default) = "x"];
+    string b = 4;
+  }
+}
+
+enum ConformantColor {
+  CONFORMANT_COLOR_UNSPECIFIED = 0;
+  CONFORMANT_COLOR_RED = 1;
+}
+
+message ConformantUnreferenced {
+  string label = 1 [(pxf.required) = true];
+  ConformantColor color = 2 [(pxf.default) = "CONFORMANT_COLOR_RED"];
+}

@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// (pxf.required) and (pxf.default) on one field: an absent field would
+// have no single meaning (draft -01 § Required and Default).
+//
+// Bound directly by the bind-time corpus, and through imports-required-and-default.proto,
+// which imports this file and never refers to it (draft -01 § Scope of
+// Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "pxf/annotations.proto";
+
+message RequiredAndDefault {
+  string s = 1 [(pxf.required) = true, (pxf.default) = "x"];
+}

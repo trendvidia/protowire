@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// (pxf.key) naming an int32 field: the key field must be a singular string
+// (draft -01 § Schema Placement of keyed fields).
+//
+// Bound directly by the bind-time corpus, and through imports-key-not-string-field.proto,
+// which imports this file and never refers to it (draft -01 § Scope of
+// Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "pxf/annotations.proto";
+
+message KeyNotStringField {
+  repeated KeyNotStringFieldItem items = 1 [(pxf.key) = "id"];
+}
+
+message KeyNotStringFieldItem {
+  int32 id = 1;
+}

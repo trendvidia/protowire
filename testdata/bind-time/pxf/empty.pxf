@@ -1,0 +1,2 @@
+# No entries: a bind-time rejection does not wait for a document to
+# reach the offending field.

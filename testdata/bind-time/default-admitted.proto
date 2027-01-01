@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// Positive control for the default-on-* rows: (pxf.default) on every
+// placement draft -01 § Default Placement admits, each with a literal of the
+// field's type. Every singular scalar type, an optional scalar, an enum by
+// value name and by number, Timestamp, Duration, the nine wrappers,
+// pxf.BigInt, pxf.Decimal and pxf.BigFloat, and one member of a oneof, which
+// § Oneof Members allows.
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "pxf/annotations.proto";
+import "pxf/bignum.proto";
+
+enum DefaultAdmittedRole {
+  DEFAULT_ADMITTED_ROLE_UNSPECIFIED = 0;
+  DEFAULT_ADMITTED_ROLE_VIEWER = 1;
+  DEFAULT_ADMITTED_ROLE_EDITOR = 2;
+}
+
+message DefaultAdmitted {
+  double f_double = 1 [(pxf.default) = "2.5"];
+  float f_float = 2 [(pxf.default) = "1.5"];
+  int32 f_int32 = 3 [(pxf.default) = "-1"];
+  int64 f_int64 = 4 [(pxf.default) = "-2"];
+  uint32 f_uint32 = 5 [(pxf.default) = "1"];
+  uint64 f_uint64 = 6 [(pxf.default) = "2"];
+  sint32 f_sint32 = 7 [(pxf.default) = "-3"];
+  sint64 f_sint64 = 8 [(pxf.default) = "-4"];
+  fixed32 f_fixed32 = 9 [(pxf.default) = "3"];
+  fixed64 f_fixed64 = 10 [(pxf.default) = "4"];
+  sfixed32 f_sfixed32 = 11 [(pxf.default) = "-5"];
+  sfixed64 f_sfixed64 = 12 [(pxf.default) = "-6"];
+  bool f_bool = 13 [(pxf.default) = "true"];
+  string f_string = 14 [(pxf.default) = "hello"];
+  bytes f_bytes = 15 [(pxf.default) = "aGk="];
+  optional int32 f_optional = 16 [(pxf.default) = "7"];
+  DefaultAdmittedRole role_by_name = 17 [(pxf.default) = "DEFAULT_ADMITTED_ROLE_VIEWER"];
+  DefaultAdmittedRole role_by_number = 18 [(pxf.default) = "2"];
+  google.protobuf.Timestamp ts = 19 [(pxf.default) = "2026-01-01T00:00:00Z"];
+  google.protobuf.Duration dur = 20 [(pxf.default) = "5s"];
+  google.protobuf.BoolValue w_bool = 21 [(pxf.default) = "true"];
+  google.protobuf.BytesValue w_bytes = 22 [(pxf.default) = "aGk="];
+  google.protobuf.DoubleValue w_double = 23 [(pxf.default) = "1.5"];
+  google.protobuf.FloatValue w_float = 24 [(pxf.default) = "2.5"];
+  google.protobuf.Int32Value w_int32 = 25 [(pxf.default) = "-1"];
+  google.protobuf.Int64Value w_int64 = 26 [(pxf.default) = "-2"];
+  google.protobuf.StringValue w_string = 27 [(pxf.default) = "hi"];
+  google.protobuf.UInt32Value w_uint32 = 28 [(pxf.default) = "1"];
+  google.protobuf.UInt64Value w_uint64 = 29 [(pxf.default) = "2"];
+  pxf.BigInt big_int = 30 [(pxf.default) = "42"];
+  pxf.Decimal decimal = 31 [(pxf.default) = "3.14"];
+  pxf.BigFloat big_float = 32 [(pxf.default) = "2.718"];
+  oneof choice {
+    string pick_a = 33 [(pxf.default) = "a"];
+    string pick_b = 34;
+  }
+}

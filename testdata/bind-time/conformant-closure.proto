@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// Positive control for the closure rows: a conformant closure MUST bind. It
+// imports pxf/annotations.proto, and through it
+// google/protobuf/descriptor.proto, which no PXF document can refer to, so a
+// port that over-rejects while walking the closure fails here (draft -01
+// § Scope of Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "conformant-dependency.proto";
+import "google/protobuf/timestamp.proto";
+import "pxf/annotations.proto";
+import "pxf/bignum.proto";
+
+message ConformantClosure {
+  string name = 1 [(pxf.default) = "anonymous"];
+  ConformantDependency dep = 2;
+  google.protobuf.Timestamp at = 3;
+  pxf.Decimal price = 4 [(pxf.default) = "1.50"];
+}

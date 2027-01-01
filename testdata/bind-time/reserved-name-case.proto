@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// Positive control for the reserved-* rows: the reserved-keyword check is
+// case-sensitive, so NULL, True and FALSE lex as ordinary identifiers and
+// bind (draft -01 § Schema Constraints).
+syntax = "proto3";
+
+package bindtime.v1;
+
+message ReservedNameCase {
+  string NULL = 1;
+  oneof True {
+    string a = 2;
+  }
+  ReservedNameCaseFlag flag = 3;
+}
+
+enum ReservedNameCaseFlag {
+  RESERVED_NAME_CASE_FLAG_UNSPECIFIED = 0;
+  FALSE = 1;
+}

@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// An enum value named false, which no PXF document can select by name
+// (draft -01 § Schema Constraints).
+//
+// Bound directly by the bind-time corpus, and through imports-reserved-enum-value.proto,
+// which imports this file and never refers to it (draft -01 § Scope of
+// Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+message ReservedEnumValue {
+  ReservedEnumValueFlag flag = 1;
+}
+
+enum ReservedEnumValueFlag {
+  RESERVED_ENUM_VALUE_FLAG_UNSPECIFIED = 0;
+  false = 1;
+}

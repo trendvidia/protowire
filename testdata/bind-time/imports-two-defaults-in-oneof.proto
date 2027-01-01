@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// Imports two-defaults-in-oneof.proto and refers to nothing in it. A binding tool checks
+// every file of the import closure, so binding ImportsOfTwoDefaultsInOneof is
+// rejected for what two-defaults-in-oneof.proto declares (draft -01 § Scope of
+// Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "two-defaults-in-oneof.proto";
+
+message ImportsOfTwoDefaultsInOneof {
+  string name = 1;
+}

@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// Redeclares google.protobuf.Duration with seconds as a string: a message
+// with a well-known type's name must have that type's shape (draft -01
+// § Well-Known Type Shapes). The file stands in for google/protobuf's own
+// duration.proto, so it is not imported beside it.
+//
+// Bound directly by the bind-time corpus, and through
+// imports-wkt-shape.proto, which imports this file and never refers to it
+// (draft -01 § Scope of Bind-Time Checks).
+syntax = "proto3";
+
+package google.protobuf;
+
+message Duration {
+  string seconds = 1;
+  int32 nanos = 2;
+}
+
+message BindtimeWktShape {
+  Duration timeout = 1;
+}

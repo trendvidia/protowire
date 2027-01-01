@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// (pxf.key) on a map field. A map is a repeated field of a message type on
+// the wire, and its entry message has a singular string field named "key",
+// so a check that looks only at the descriptor's shape accepts it; the
+// draft says map fields do not take the annotation (draft -01 § Schema
+// Placement of keyed fields).
+//
+// Bound directly by the bind-time corpus, and through imports-key-on-map.proto,
+// which imports this file and never refers to it (draft -01 § Scope of
+// Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "pxf/annotations.proto";
+
+message KeyOnMap {
+  map<string, KeyOnMapItem> items = 1 [(pxf.key) = "key"];
+}
+
+message KeyOnMapItem {
+  string name = 1;
+}

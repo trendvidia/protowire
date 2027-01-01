@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 TrendVidia, LLC.
+//
+// Imports default-on-map.proto and refers to nothing in it. A binding tool checks
+// every file of the import closure, so binding ImportsOfDefaultOnMap is
+// rejected for what default-on-map.proto declares (draft -01 § Scope of
+// Bind-Time Checks).
+syntax = "proto3";
+
+package bindtime.v1;
+
+import "default-on-map.proto";
+
+message ImportsOfDefaultOnMap {
+  string name = 1;
+}
