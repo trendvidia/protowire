@@ -2,11 +2,12 @@
 # Copyright (c) 2026 TrendVidia, LLC.
 #
 # HARDENING conformance corpus across ports (docs/HARDENING.md § Conformance
-# corpus, issue #303). Like cross-port-envelope-check.yml this reads the
-# ports at their default branches, which is why it runs on a daily schedule
-# as well as on the paths that change the corpus: a regression pushed to a
-# port is otherwise invisible here until someone runs the harness by hand,
-# which is how nine failing rows on the C++ port went unnoticed
+# corpus, issue #303), and the bind-time corpus of schemas a port must refuse
+# to bind (testdata/bind-time, #231). Like cross-port-envelope-check.yml this
+# reads the ports at their default branches, which is why it runs on a daily
+# schedule as well as on the paths that change the corpus: a regression
+# pushed to a port is otherwise invisible here until someone runs the harness
+# by hand, which is how nine failing rows on the C++ port went unnoticed
 # (trendvidia/protowire-cpp#26).
 #
 # The four ports the envelope gate builds are checked out here, with Swift and
@@ -24,12 +25,14 @@ on:
   pull_request:
     paths:
       - 'testdata/adversarial/**'
+      - 'testdata/bind-time/**'
       - 'scripts/cross_security_check.sh'
       - '.github/workflows/cross-port-security-check.yml'
   push:
     branches: [main]
     paths:
       - 'testdata/adversarial/**'
+      - 'testdata/bind-time/**'
       - 'scripts/cross_security_check.sh'
       - '.github/workflows/cross-port-security-check.yml'
   schedule:

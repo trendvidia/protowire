@@ -141,6 +141,8 @@ The repository ships an adversarial test corpus under `testdata/adversarial/`, s
 | `sbe/header-ids-match.sbe`, `sbe/header-{schema,template}-id-mismatch.sbe` | The header names the target message (step 6, #572): one well-formed message whose header names the target's templateId and schemaId is accepted, and the same bytes naming schemaId 9002, or templateId 9002 (another template of the same schema), are refused. The root block is padded to the other template's length, so a decoder that looks the header up instead of comparing it has nothing else to refuse the row on |
 | `envelope/skip-unknown-runaway.binpb` | Skip-field length validation |
 
+A second corpus, [`testdata/bind-time/`](../testdata/bind-time/), holds schemas rather than inputs: each row names its own `.proto`, and a port must refuse to bind every schema a bind-time check of the draft refuses, whatever the document, and also when the schema is only imported (#231). Its README lists the classes.
+
 CI (`scripts/cross_security_check.sh`) runs each port's binary against the corpus with a 5-second wall-clock budget; any process that crashes, hangs past the budget, or returns success on a corpus input fails the build. A real RSS cap is left to the host runner — `ulimit -v` is virtual-address-space, not RSS, and trips Go-style runtimes that mmap multi-GiB heap arenas at startup; cgroup-based RSS gating is a planned follow-up. In practice the wall-clock budget catches memory blow-ups: anything that allocates enough to matter on adversarial input also runs long enough to trip `timeout`.
 
 ## Reporting a hardening regression
